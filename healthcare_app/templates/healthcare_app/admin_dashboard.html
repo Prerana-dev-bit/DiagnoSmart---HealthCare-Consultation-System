@@ -1,0 +1,519 @@
+{% extends 'healthcare_app/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5 fade-in-page">
+    <div class="text-center mb-5">
+        <h2 class="text-center fw-bold text-primary">
+            <i class="fas fa-user-shield"></i> Admin Dashboard
+        </h2>
+        <p class="lead text-muted">Manage your healthcare platform efficiently</p>
+    </div>
+
+    <!-- 🔥 STATS CARDS - Enhanced with gradients and animations -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+                    <div class="card stats-card shadow-lg border-0 h-100 fade-in" data-bs-toggle="modal" data-bs-target="#usersModal">
+                <div class="card-body text-center p-4">
+                <div class="stats-icon bg-primary-gradient rounded-circle mx-auto mb-3">
+                        <i class="fas fa-users fa-2x text-white"></i>
+                    </div>
+
+                    <h2 class="fw-bold text-primary mb-1 count-up">{{ total_users|default:0 }}</h2>
+                    <p class="text-muted mb-0">Total Users</p>
+                    <small class="text-success"><i class="fas fa-arrow-up"></i> All registered users</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card stats-card shadow-lg border-0 h-100 fade-in" data-bs-toggle="modal" data-bs-target="#doctorsModal">
+                <div class="card-body text-center p-4">
+                    <div class="stats-icon bg-success-gradient rounded-circle mx-auto mb-3">
+                        <i class="fas fa-user-md fa-2x text-white"></i>
+                    </div>
+
+                    <h2 class="fw-bold text-success mb-1 count-up">{{ total_doctors|default:0 }}</h2>
+                    <p class="text-muted mb-0">Total Doctors</p>
+                    <small class="text-info"><i class="fas fa-stethoscope"></i> Verified doctors</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card stats-card shadow-lg border-0 h-100 fade-in" data-bs-toggle="modal" data-bs-target="#patientsModal">
+                <div class="card-body text-center p-4">
+                    <div class="stats-icon bg-info-gradient rounded-circle mx-auto mb-3">
+                        <i class="fas fa-user-injured fa-2x text-white"></i>
+                    </div>
+
+                    <h2 class="fw-bold text-info mb-1 count-up">{{ total_patients|default:0 }}</h2>
+                    <p class="text-muted mb-0">Total Patients</p>
+                    <small class="text-warning"><i class="fas fa-heartbeat"></i> Active patients</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card stats-card shadow-lg border-0 h-100 fade-in" data-bs-toggle="modal" data-bs-target="#pendingModal">
+                <div class="card-body text-center p-4">
+                    <div class="stats-icon bg-warning-gradient rounded-circle mx-auto mb-3">
+                        <i class="fas fa-clock fa-2x text-white"></i>
+                    </div>
+
+                    <h2 class="fw-bold text-warning mb-1 count-up">{{ pending_count|default:0 }}</h2>
+                    <p class="text-muted mb-0">Pending Approvals</p>
+                    <small class="text-danger">
+                        {% if pending_count > 0 %}<i class="fas fa-exclamation-triangle"></i>{% endif %}
+                        Doctor verifications
+                    </small>
+                </div>
+            </div>
+    </div>
+    </div>
+
+    <!-- Dashboard List Modals -->
+    <!-- Users Modal -->
+    <div class="modal fade" id="usersModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-users me-2"></i>All Users ({{ total_users }})
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% if all_users %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Type</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in all_users %}
+                                <tr>
+                                    <td><strong>{{ user.username }}</strong></td>
+                                    <td>{{ user.email }}</td>
+                                    <th>
+                                        <span class="badge bg-{% if user.user_type == 'admin' %}dark 
+                                        {% elif user.user_type == 'doctor' %}success 
+                                        {% else %}primary {% endif %}">
+                                            {{ user.get_user_type_display }}
+                                        </span>
+                                    </th>
+                                    <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">No users found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctors Modal -->
+    <div class="modal fade" id="doctorsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-md me-2"></i>Verified Doctors ({{ total_doctors }})
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% if verified_doctors %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Doctor</th>
+                                    <th>Email</th>
+                                    <th>License</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doctor in verified_doctors %}
+                                <tr>
+                                    <td><strong>Dr. {{ doctor.username }}</strong></td>
+                                    <td>{{ doctor.email }}</td>
+                                    <td>
+                                        {% if doctor.doctor_license %}
+                                        <a href="{{ doctor.doctor_license.url }}" target="_blank" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-eye"></i> View License
+                                        </a>
+                                        {% else %}
+                                        <span class="badge bg-warning">No License</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ doctor.date_joined|date:"M d, Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">No verified doctors.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patients Modal -->
+    <div class="modal fade" id="patientsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-injured me-2"></i>All Patients ({{ total_patients }})
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    {% if all_patients %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Email</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for patient in all_patients %}
+                                <tr>
+                                    <td><strong>{{ patient.username }}</strong></td>
+                                    <td>{{ patient.email }}</td>
+                                    <td>{{ patient.date_joined|date:"M d, Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-center text-muted">No patients found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Approvals Modal (reuse existing table) -->
+    <div class="modal fade" id="pendingModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">
+                        <i class="fas fa-clock me-2"></i>Pending Doctor Approvals ({{ pending_count }})
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <!-- Reuse existing pending table content -->
+                    {% if pending_doctors %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-dark sticky-top">
+                                <tr>
+                                    <th>Doctor Name</th>
+                                    <th>Email</th>
+                                    <th>License</th>
+                                    <th>Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for doctor in pending_doctors %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-light rounded-circle d-flex align-items-center justify-content-center me-2">
+                                                <i class="fas fa-user-md text-primary"></i>
+                                            </div>
+                                            <strong>{{ doctor.username }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>{{ doctor.email }}</td>
+                                    <td>
+                                        {% if doctor.doctor_license %}
+                                        <a href="{{ doctor.doctor_license.url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                        {% else %}
+                                        <span class="badge bg-warning">No License</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ doctor.date_joined|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{% url 'approve_doctor' doctor.id %}" class="btn btn-sm btn-success">Approve</a>
+                                            <a href="{% url 'reject_doctor' doctor.id %}" class="btn btn-sm btn-danger">Reject</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+                        <h4 class="text-success">No Pending Approvals</h4>
+                        <p class="text-muted">All doctors are verified.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔥 PENDING DOCTORS TABLE - Enhanced styling --> 
+    <div class="card shadow-xl border-0 overflow-hidden fade-in">
+        <div class="card-header bg-gradient-primary text-white py-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3 class="mb-0 fw-bold">
+                    <i class="fas fa-user-md me-2"></i>Pending Doctor Approvals
+                    {% if pending_count > 0 %}
+                        <span class="badge bg-danger ms-2">{{ pending_count }}</span>
+                    {% endif %}
+                </h3>
+                <small class="opacity-75">Review and approve new doctor registrations</small>
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+            {% if pending_doctors %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark sticky-top">
+                        <tr>
+                            <th class="border-0">Doctor Name</th>
+                            <th class="border-0">Email</th>
+                            <th class="border-0">License</th>
+                            <th class="border-0">Registered</th>
+                            <th class="border-0">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doctor in pending_doctors %}
+                        <tr class="table-row-hover">
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm bg-light rounded-circle d-flex align-items-center justify-content-center me-2">
+                                        <i class="fas fa-user-md text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <strong>{{ doctor.username }}</strong>
+                                        <br><small class="text-muted">{{ doctor.get_user_type_display }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><strong>{{ doctor.email }}</strong></td>
+                            <td>
+                                {% if doctor.doctor_license %}
+                                    <a href="{{ doctor.doctor_license.url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        <i class="fas fa-eye me-1"></i>View License
+                                    </a>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">No License</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ doctor.date_joined|date:"M d, Y" }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'approve_doctor' doctor.id %}" 
+                                       class="btn btn-sm btn-success border-end">
+                                        <i class="fas fa-check me-1"></i>Approve
+                                    </a>
+                                    <a href="{% url 'reject_doctor' doctor.id %}" 
+                                       class="btn btn-sm btn-danger">
+                                        <i class="fas fa-times me-1"></i>Reject
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-check-circle text-success fa-3x mb-3"></i>
+                <h4 class="text-success fw-bold">✅ No pending approvals</h4>
+                <p class="text-muted">All doctors are verified and ready to practice.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Page Animations */
+.fade-in-page {
+    animation: fadeInUp 0.8s ease-out;
+}
+
+.fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.fade-in:nth-child(1) { animation-delay: 0.1s; }
+.fade-in:nth-child(2) { animation-delay: 0.2s; }
+.fade-in:nth-child(3) { animation-delay: 0.3s; }
+.fade-in:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Stats Cards */
+.stats-card {
+    border-radius: 20px !important;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    cursor: pointer;
+}
+
+.stats-card:hover {
+    transform: translateY(-12px) scale(1.02);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.25) !important;
+}
+
+.stats-icon {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bg-primary-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+.bg-success-gradient { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+.bg-info-gradient { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.bg-warning-gradient { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+
+/* Table Enhancements */
+.table-row-hover:hover {
+    background-color: rgba(0,123,255,.075) !important;
+    transform: scale(1.01);
+}
+
+.table-dark.sticky-top {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.shadow-xl {
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15) !important;
+}
+
+.shadow-lg {
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1) !important;
+}
+
+/* Count-up Animation */
+.count-up {
+    font-size: 2.5rem;
+}
+
+/* Avatar */
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+    font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stats-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .count-up {
+        font-size: 2rem;
+    }
+}
+
+/* Button Groups */
+.btn-group .btn {
+    border-radius: 0 !important;
+}
+
+.btn-group .btn:first-child {
+    border-top-left-radius: 8px !important;
+    border-bottom-left-radius: 8px !important;
+}
+
+.btn-group .btn:last-child {
+    border-top-right-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+}
+</style>
+
+<script>
+// Counter Animation
+function animateCounters() {
+    const counters = document.querySelectorAll('.count-up');
+    counters.forEach(counter => {
+        const target = parseInt(counter.textContent);
+        const increment = target / 100;
+        let current = 0;
+        
+        const updateCounter = () => {
+            if (current < target) {
+                current += increment;
+                counter.textContent = Math.floor(current);
+                requestAnimationFrame(updateCounter);
+            } else {
+                counter.textContent = target;
+            }
+        };
+        updateCounter();
+    });
+}
+
+// Intersection Observer for animations
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.style.animationPlayState = 'running';
+            if (entry.target.classList.contains('stats-card')) {
+                animateCounters();
+            }
+        }
+    });
+});
+
+document.querySelectorAll('.fade-in, .stats-card').forEach(el => {
+    el.style.animationPlayState = 'paused';
+    observer.observe(el);
+});
+</script>
+{% endblock %}

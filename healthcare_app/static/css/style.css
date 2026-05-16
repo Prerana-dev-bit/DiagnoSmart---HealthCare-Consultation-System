@@ -1,0 +1,428 @@
+/* Import a modern font */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700&display=swap');
+
+/* General Styling */
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #f9fafb;
+  color: #2d3748;
+  opacity: 0; /* Page load transition */
+  transition: opacity 0.8s ease-in-out;
+}
+
+.navbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1055 !important;
+    background: rgba(0, 123, 255, 0.95) !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+.dropdown-menu {
+    z-index: 1071 !important;
+    position: absolute !important;
+}
+/* Simplified Bootstrap-compatible dropdown - let JS handle show/hide */
+.dropdown-menu {
+    z-index: 1071 !important;
+    position: absolute !important;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: auto;
+}
+
+.dropdown-menu.show {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateY(0) scale(1);
+}
+
+.navbar .dropdown-item {
+    pointer-events: auto !important;
+}
+
+.navbar-nav .dropdown-menu {
+    z-index: 1071 !important;
+    position: absolute !important;
+}
+
+.navbar-nav .dropdown-menu {
+    z-index: 1071 !important;
+}
+
+/* Low z-index for carousel elements + Glassmorphism Enhancement */
+.carousel,
+.carousel-inner,
+.carousel-item,
+.carousel-caption,
+.carousel-img {
+    z-index: 0 !important;
+    position: relative !important;
+}
+
+/* Glassmorphism Carousel Effects */
+.carousel {
+  backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.carousel:hover {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  transform: translateY(-4px) scale(1.01);
+}
+
+.carousel-inner {
+  border-radius: 18px;
+}
+
+.carousel-item {
+  backdrop-filter: blur(12px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  padding: 20px 0;
+}
+
+.carousel-item.active {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.15));
+  box-shadow: inset 0 4px 20px rgba(255, 255, 255, 0.3);
+}
+
+.carousel-item img {
+  border-radius: 15px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.carousel-caption {
+  backdrop-filter: blur(25px);
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  color: #2d3748;
+  max-width: 80%;
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+  width: 5% !important;
+  backdrop-filter: blur(25px) !important;
+  background: rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 50% !important;
+  height: 60px !important;
+  margin-top: -30px !important;
+  opacity: 0.8 !important;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+}
+
+.carousel-control-prev:hover,
+.carousel-control-next:hover {
+  background: rgba(255, 255, 255, 0.5) !important;
+  opacity: 1 !important;
+  transform: scale(1.15) !important;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3) !important;
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  backdrop-filter: blur(10px);
+  background-size: 70% !important;
+  width: 30px !important;
+  height: 30px !important;
+}
+
+.carousel-indicators {
+  bottom: 20px !important;
+}
+
+.carousel-indicators [data-bs-target] {
+  width: 14px !important;
+  height: 14px !important;
+  backdrop-filter: blur(20px) !important;
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 2px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: 50% !important;
+  margin: 0 6px !important;
+  opacity: 0.8 !important;
+  transition: all 0.3s ease !important;
+}
+
+.carousel-indicators .active {
+  background: rgba(37, 117, 252, 1) !important;
+  transform: scale(1.3) !important;
+  box-shadow: 0 4px 12px rgba(37, 117, 252, 0.4) !important;
+}
+
+/* Mobile: Reduce motion, keep blur */
+@media (hover: none) and (pointer: coarse), (max-width: 768px) {
+  .carousel:hover,
+  .carousel-control-prev:hover,
+  .carousel-control-next:hover,
+  .carousel-indicators [data-bs-target]:hover {
+    transform: none !important;
+  }
+  
+  .carousel-indicators {
+    bottom: 10px !important;
+  }
+  
+  .carousel-control-prev,
+  .carousel-control-next {
+    width: 8% !important;
+    height: 50px !important;
+  }
+}
+
+/* Ensure navbar stays above carousel */
+.carousel {
+  z-index: 1 !important;
+}
+
+/* Fix for dynamic carousel text visibility (Doctor Dashboard) */
+.carousel-caption h1,
+.carousel-caption h2,
+.carousel-caption h3,
+.carousel-caption h4,
+.carousel-caption h5,
+.carousel-caption h6,
+.carousel-caption p,
+.carousel-caption span,
+.carousel-caption div {
+  color: #1a202c !important;
+  text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8), 0 0 10px rgba(0, 0, 0, 0.3) !important;
+  opacity: 1 !important;
+  font-weight: 600 !important;
+  z-index: 10 !important;
+  position: relative !important;
+  mix-blend-mode: normal !important;
+  -webkit-text-fill-color: currentColor !important;
+  backdrop-filter: none !important;
+}
+
+.carousel-caption {
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+}
+
+.carousel-item .dynamic-text,
+.carousel [id*="dynamic-text"] {
+  color: #2575fc !important;
+  text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.9) !important;
+  font-weight: 700 !important;
+}
+
+/* High z-index for navbar and dropdowns */
+.navbar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1060 !important;
+}
+
+#navbarNav .dropdown-menu {
+    z-index: 1071 !important;
+    position: absolute !important;
+    
+}
+/* ================= WHY CHOOSE SECTION ================= */
+
+.why-choose-section {
+  background: #f8f9fa;
+}
+
+.why-card {
+  background: white;
+  padding: 35px 25px;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.why-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.12);
+}
+
+.why-icon {
+  font-size: 42px;
+  color: #2575fc;
+  margin-bottom: 20px;
+}
+
+.why-card h5 {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.why-card p {
+  color: #666;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* ========== NAVBAR DROPDOWN HOVER ENHANCEMENT ========== */
+.navbar .dropdown {
+    position: relative;
+}
+
+.navbar .dropdown-menu {
+    /* Default hidden state for hover implementation */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+    
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    margin-top: 8px;
+}
+
+/* Show on hover */
+.navbar .dropdown:hover .dropdown-menu {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0);
+    transition-delay: 0s, 0s, 0s;
+}
+
+.navbar .dropdown:hover .dropdown-menu.show {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* Delay hide for better UX */
+.navbar .dropdown-menu {
+    transition-delay: 0.15s, 0.15s, 0.15s;
+}
+
+.navbar .dropdown-item:hover {
+    background: rgba(0, 123, 255, 0.1);
+    transform: translateX(4px);
+}
+
+/* Mobile/Tablet: Disable hover behavior */
+@media (hover: none) and (pointer: coarse) {
+    .navbar .dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+        transition: none;
+    }
+    
+    .navbar .dropdown:hover .dropdown-menu {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-10px);
+    }
+}
+
+/* ========== NAVBAR LINK HOVER EFFECTS ========== */
+.navbar-nav .nav-link {
+    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    position: relative;
+}
+
+.navbar-nav .nav-link:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    backdrop-filter: blur(10px);
+    color: #ffffff !important;
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+}
+
+.navbar .dropdown-toggle:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Mobile: no transform */
+@media (hover: none) and (pointer: coarse) {
+    .navbar-nav .nav-link:hover {
+        transform: none;
+        box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+    }
+}
+
+/* ========== UNIVERSAL GLASSMORPHISM FOR ALL CARDS ========== */
+.card,
+.stats-card,
+.glass-card,
+.service-card,
+.health-card,
+.testimonial-card,
+.why-card,
+.summary-card,
+.dashboard-card {
+    backdrop-filter: blur(16px);
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before,
+.stats-card::before,
+.glass-card::before /* Add for others if needed */ {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: inherit;
+    border-radius: inherit;
+    padding: 2px;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: xor;
+    -webkit-mask-composite: xor;
+    opacity: 0.5;
+}
+
+.card:hover,
+.stats-card:hover,
+.glass-card:hover,
+.service-card:hover,
+.health-card:hover,
+.testimonial-card:hover,
+.why-card:hover,
+.summary-card:hover,
+.dashboard-card:hover {
+    backdrop-filter: blur(25px);
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+/* Mobile: Disable hover transforms */
+@media (hover: none) and (pointer: coarse) {
+    .card:hover,
+    .stats-card:hover /* etc. */ {
+        transform: none;
+        backdrop-filter: blur(16px);
+        background: rgba(255, 255, 255, 0.2);
+    }
+}
+
+/* Ensure compatibility with existing hovers */
+.why-card:hover {
+    transform: translateY(-10px) scale(1.03);
+}

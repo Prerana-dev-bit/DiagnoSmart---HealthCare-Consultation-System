@@ -1,0 +1,663 @@
+{% extends 'healthcare_app/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center fw-bold text-primary"><i class="fas fa-user-injured me-2"></i>  Welcome,{{ user.username }}</h2>
+    <p class="text-muted text-center">Your personalized AI-powered health dashboard.</p>
+    <div class="row mt-4">
+        <!-- Profile Section (Left) -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 rounded glass-effect">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center">
+                        {% if patient_profile.profile_image %}
+                        <img src="{{ patient_profile.profile_image.url }}" class="rounded-circle img-fluid profile-img">
+                        {% else %}
+                        <img src="{% static 'images/default_user.png' %}" class="rounded-circle img-fluid profile-img">
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="fw-bold"><i class="bi bi-person-circle me-2"></i> Your Profile</h4>
+                            <button class="btn btn-outline-primary" data-bs-toggle="modal"
+                                data-bs-target="#updateProfileModal"><i class="bi bi-person-gear me-2"></i> Edit Profile</button>
+                        </div>
+                        <hr>
+                        <p><strong>Name:</strong> {{ user.username }}</p>
+                        <p><strong>Email:</strong> {{ user.email }}</p>
+                        <p><strong>Age:</strong> {{ patient_profile.age|default:"Not specified" }}</p>
+                        <p><strong>Gender:</strong> {{ patient_profile.gender|default:"Not Specified" }}</p>
+                        <p><strong>Address:</strong> {{ patient_profile.address|default:"Not provided" }}</p>
+                        <p><strong>Contact:</strong> {{ patient_profile.contact_number|default:"Not provided" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-4 shadow-lg rounded glass-effect">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold"><i class="bi bi-file-medical me-2"></i> Medical History</h4>
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#updateHistoryModal">Update History</button>
+                </div>
+                <hr>
+                <p><strong>Medical Conditions:</strong> {{ patient_history.medical_conditions|default:"No data available" }}</p>
+                <p><strong>Allergies:</strong> {{ patient_history.allergies|default:"No data available" }}</p>
+                <p><strong>Medications:</strong> {{ patient_history.medications|default:"No data available" }}</p>
+                <p><strong>Surgeries:</strong> {{ patient_history.surgeries|default:"No data available" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Profile Modal -->
+    <div class="modal fade" id="updateProfileModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="POST" enctype="multipart/form-data" class="profile-form">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Age</label>
+                            {{ profile_form.age }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Gender</label>
+                            {{ profile_form.gender }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Contact Number</label>
+                            {{ profile_form.contact_number }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            {{ profile_form.address }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Profile Image</label>
+                            {{ profile_form.profile_image }}
+                        </div>
+                        <button type="submit" name="update_profile" class="btn btn-success w-100">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Medical History Modal -->
+    <div class="modal fade" id="updateHistoryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Medical History</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        {{ history_form.as_p }}
+                        <button type="submit" name="update_history" class="btn btn-success w-100">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Medicine Orders Section -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card dashboard-card shadow-lg p-4">
+                <h4 class="text-center"><i class="bi bi-capsule me-2"></i> My Medicine Orders</h4>
+                <p class="text-muted text-center">Track your medicine purchases and order history.</p>
+                <a href="{% url 'order_list' %}" class="btn btn-outline-primary w-100">View My Orders</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Left Side: Health History & AI Symptom Checker -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card dashboard-card shadow-lg p-4">
+                <h4 class="text-center"><i class="bi bi-clock-history me-2"></i> Health History</h4>
+                <a href="{% url 'health_history' %}" class="btn btn-outline-primary w-100">View Health History</a>
+            </div>
+            <div class="card dashboard-card shadow-lg p-4 mt-4">
+                <h4><i class="bi bi-cpu me-2"></i> AI Symptom Checker</h4>
+                <p class="text-muted">Enter symptoms to get AI-based disease predictions.</p>
+                <a href="{% url 'disease_prediction' %}" class="btn btn-outline-primary w-100">Check Symptoms</a>
+            </div>
+        </div>
+
+
+        <!-- Right Side: Prediction History -->
+        <div class="col-md-6">
+            <div class="card dashboard-card shadow-lg p-4">
+                <h4 class="text-center"><i class="bi bi-graph-up me-2"></i>Prediction History</h4>
+                <div class="table-container">
+                    {% if history %}
+                    <table class="table table-bordered mt-4">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Date</th>
+                                <th>Symptoms</th>
+                                <th>Predicted Disease</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in history %}
+                            <tr>
+                                <td>{{ record.prediction_date }}</td>
+                                <td>{{ record.symptoms }}</td>
+                                <td><strong>{{ record.predicted_disease }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-center text-muted">No prediction history available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Sections -->
+    <div class="row mt-4">
+        <!-- Lifestyle Recommendation Card (Shown when prediction exists) -->
+        {% if latest_prediction and lifestyle_recommendations %}
+        <div class="col-md-12 mb-4">
+            <div class="card dashboard-card shadow-lg p-4 lifestyle-card">
+                <div class="text-center mb-4">
+                    <h4 class="fw-bold text-success"><i class="bi bi-heart-pulse me-2"></i> Lifestyle Recommendations for {{ latest_prediction.predicted_disease }}</h4>
+                    <p class="text-muted">Personalized recommendations based on your latest disease prediction</p>
+                </div>
+                
+                <div class="row">
+                    <!-- Yoga Recommendations -->
+                    <div class="col-md-4">
+                        <div class="recommendation-section yoga-section">
+                            <h5 class="text-center mb-3"><i class="bi bi-person-arms-up me-2"></i> Suggested Yoga</h5>
+                            <ul class="recommendation-list">
+                                {% for yoga in lifestyle_recommendations.yoga %}
+                                <li><i class="bi bi-check-circle-fill"></i> {{ yoga }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Diet Recommendations -->
+                    <div class="col-md-4">
+                        <div class="recommendation-section diet-section">
+                            <h5 class="text-center mb-3"><i class="bi bi-egg-fried me-2"></i> Recommended Diet</h5>
+                            <ul class="recommendation-list">
+                                {% for food in lifestyle_recommendations.diet %}
+                                <li><i class="bi bi-check-circle-fill"></i> {{ food }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Foods to Avoid -->
+                    <div class="col-md-4">
+                        <div class="recommendation-section avoid-section">
+                            <h5 class="text-center mb-3"><i class="bi bi-x-circle me-2"></i> Foods to Avoid</h5>
+                            <ul class="recommendation-list">
+                                {% for food in lifestyle_recommendations.avoid %}
+                                <li><i class="bi bi-x-circle-fill"></i> {{ food }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Appointments -->
+        <div class="col-md-12">
+            <div class="card dashboard-card shadow-lg p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4><i class="bi bi-calender-check me-2"></i> Your Appointments</h4>
+                    <a href="{% url 'book_appointment' %}" class="btn btn-outline-primary">Book Appointment</a>
+                </div>
+                <div class="list-container">
+                    <ul class="list-group">
+                        {% for appointment in appointments %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>
+                                    <strong><i class="bi bi-heart-pulse me-2"></i> Dr. {{ appointment.doctor.username }}</strong> 
+                                    <br><small>{{ appointment.date|date:"M d, Y" }} at {{ appointment.time }}</small>
+                                </span>
+                                <a href="{% url 'message_thread' appointment.id %}"
+                                class="btn btn-sm {% if appointment.has_unread_messages %}btn-warning{% else %}btn-outline-primary{% endif %}">
+                                Chat {% if appointment.has_unread_messages %}<span class="badge bg-danger ms-1">New</span>{% endif %}
+                                </a>
+                                
+                                <a href="{% url 'cancel_appointment' appointment.id %}" class="btn btn-sm btn-danger">Cancel</a>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-muted">No scheduled appointments.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Prescriptions Section -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card dashboard-card shadow-lg p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h4 class="mb-0"><i class="bi bi-capsule me-2"></i> Your Prescriptions</h4>
+                        <p class="text-muted mb-0">View the latest prescriptions issued by your doctor.</p>
+                    </div>
+                    <!-- Button to trigger modal -->
+                    <button type="button" class="btn btn-outline-primary ms-3" data-bs-toggle="modal"
+                        data-bs-target="#prescriptionModal">
+                        📝 View Prescriptions
+                    </button>
+                </div>
+
+                {% if prescriptions %}
+                <div class="row row-cols-1 row-cols-md-2 g-4 mt-3">
+                    {% for prescription in prescriptions %}
+                    <div class="col">
+                        <div class="card border-primary h-100 shadow-sm">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">Dr. {{ prescription.doctor }}</h5>
+<h6 class="card-subtitle mb-2 text-muted">Issued on: {{ prescription.date_issued|date:"Y-m-d H:i" }}</h6>
+                                <p class="card-text"><strong>Diagnosis:</strong> {{ prescription.diagnosis }}</p>
+                                <p class="card-text"><strong>Medicines:</strong> {{ prescription.prescribed_medicines }}
+                                </p>
+                                {% if prescription.additional_notes %}
+                                <p class="card-text"><strong>Notes:</strong> {{ prescription.additional_notes }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-center text-muted mt-3">No prescriptions available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal -->
+    <div class="modal fade" id="prescriptionModal" tabindex="-1" aria-labelledby="prescriptionModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="prescriptionModalLabel">My Prescriptions</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    {% if prescriptions %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Doctor</th>
+                                    <th>Diagnosis</th>
+                                    <th>Medicines</th>
+                                    <th>Notes</th>
+                                    <th>Print</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in prescriptions_full%}
+                                <tr id="prescription-{{ p.id }}">
+                                    <td>{{ p.date_issued|date:"M d, Y" }}</td>
+                                    <td>{{ p.doctor }}</td>
+                                    <td>{{ p.diagnosis }}</td>
+                                    <td>{{ p.prescribed_medicines }}</td>
+                                    <td>{{ p.additional_notes|default:"N/A" }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-secondary mt-2"
+                                            onclick="printPrescription" ({{ p.id }})>🖨️ Print</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No prescriptions found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+   
+    <!-- Upload Reports & Display Section -->
+    <div class="row mt-5">
+        <!-- Upload Form (Left) -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 upload-report-card">
+                <h4 class="fw-bold"><i class="bi bi-upload me-2"></i> Upload a Report</h4>
+                <form method="POST" enctype="multipart/form-data" class="mt-3" style="max-width: 500px; margin: 0 auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 600; color: #34495e; margin-bottom: 5px;">Report Name</label>
+                        <input type="text" name="report_name" class="form-control" value="{{ report_form.report_name.value|default:'' }}" style="width: 100%; padding: 10px; border: 1px solid #dcdcdc; border-radius: 5px;" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight: 600; color: #34495e; margin-bottom: 5px;">Upload Report (PDF)</label>
+                        <input type="file" name="report_pdf" class="form-control" accept=".pdf" style="width: 100%; padding: 10px; border: 1px solid #dcdcdc; border-radius: 5px;" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" name="upload_report" style="padding: 12px; font-size: 1.1rem; font-weight: 500; border-radius: 5px; background-color: blue; border: none;">Upload Report</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Uploaded Reports (Right) -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-4 upload-report-card">
+                <h4 class="fw-bold"><i class="bi bi-file-earmark-arrow-up me-2"></i> Uploaded Reports</h4>
+                <div class="reports-container">
+                    {% if reports %}
+                        {% for report in reports %}
+                            <div class="card shadow-sm p-3 my-2">
+                                <h5 class="text-dark">{{ report.report_name }}</h5>
+                                <a href="{{ report.report_pdf.url }}" target="_blank" class="btn btn-primary">
+                                    View PDF
+                                </a>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-center text-muted">No reports uploaded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Medical History Update Modal -->
+    <div class="modal fade" id="updateHistoryModal" tabindex="-1" aria-labelledby="updateHistoryLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Medical History</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                    
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success w-100">Save Changes</button>
+                        <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="container my-5">
+        <h2 class="text-center fw-bold text-primary"><i class="bi bi-pencil-square me-2"></i> Share Your Experience</h2>
+        <p class="text-center text-muted">Rate our service or doctors!</p>
+
+        <form method="POST" class="p-4 shadow-lg rounded bg-light">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="fw-bold">Your Feedback:</label>
+                {{ testimonial_form.feedback }}
+            </div>
+            <div class="mb-3">
+                <label class="fw-bold">Rating:</label>
+                {{ testimonial_form.rating }}
+            </div>
+            <button type="submit" name="submit_testimonial" class="btn btn-success w-100">Submit Feedback</button>
+        </form>
+    </div>
+
+    <style>
+        /* General Styling */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f7fc;
+            color: #333;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0px 6px 20px rgba(0, 0, 0, 0.15);
+            padding: 30px;
+        }
+
+        .dashboard-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+            transition: 0.3s ease-in-out;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .profile-img {
+            width: 180px;
+            height: 180px;
+            border: 5px solid #007bff;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
+            transition: 0.3s ease-in-out;
+        }
+
+        .profile-img:hover {
+            transform: scale(1.07);
+        }
+
+        .profile-form label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .profile-form label,
+        .history-form label {
+            font-weight: bold;
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .profile-form input,
+        .profile-form select,
+        .history-form input,
+        .history-form select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            background: #f9f9f9;
+        }
+
+        .profile-form button,
+        .history-form button {
+            font-size: 16px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: 0.3s ease-in-out;
+        }
+
+        .profile-form button:hover,
+        .history-form button:hover {
+            background: #28a745;
+            color: #fff;
+        }
+
+        /* Upload Report Section */
+        .upload-report-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
+            transition: 0.3s ease-in-out;
+        }
+
+        .upload-report-card:hover {
+            transform: scale(1.02);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 15px;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        .btn-primary:hover,
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 12px 20px;
+        }
+
+        .logout-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* Scrollable Containers */
+        .table-container,
+        .list-container,
+        .reports-container {
+            max-height: 300px;
+            /* Adjust this height as needed */
+            overflow-y: auto;
+            /* Enables vertical scrolling */
+            overflow-x: auto;
+            /* Enables horizontal scrolling if needed */
+            position: relative;
+        }
+
+        /* Sticky table headers */
+        .table-container table thead th {
+            position: sticky;
+            top: 0;
+            background: #212529;
+            /* Matches table-dark class */
+            color: white;
+            z-index: 1;
+        }
+
+        /* Scrollbar styling */
+        .table-container::-webkit-scrollbar,
+        .list-container::-webkit-scrollbar,
+        .reports-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .table-container::-webkit-scrollbar-track,
+        .list-container::-webkit-scrollbar-track,
+        .reports-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb,
+        .list-container::-webkit-scrollbar-thumb,
+        .reports-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb:hover,
+        .list-container::-webkit-scrollbar-thumb:hover,
+        .reports-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Lifestyle Recommendation Card Styles */
+        .lifestyle-card {
+            background: linear-gradient(135deg, #f8fff9 0%, #e8f5e9 100%);
+            border-left: 5px solid #28a745;
+        }
+
+        .recommendation-section {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            height: 100%;
+        }
+
+        .yoga-section {
+            background: rgba(233, 30, 99, 0.1);
+            border: 2px solid rgba(233, 30, 99, 0.3);
+        }
+
+        .diet-section {
+            background: rgba(76, 175, 80, 0.1);
+            border: 2px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .avoid-section {
+            background: rgba(255, 152, 0, 0.1);
+            border: 2px solid rgba(255, 152, 0, 0.3);
+        }
+
+        .recommendation-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .recommendation-list li {
+            padding: 8px 0;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .yoga-section .bi-check-circle-fill {
+            color: #e91e63;
+        }
+
+        .diet-section .bi-check-circle-fill {
+            color: #4caf50;
+        }
+
+        .avoid-section .bi-x-circle-fill {
+            color: #ff9800;
+        }
+
+        .lifestyle-card .row > div {
+            margin-bottom: 15px;
+        }
+
+        @media (min-width: 768px) {
+            .lifestyle-card .row > div {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+    {% endblock %}

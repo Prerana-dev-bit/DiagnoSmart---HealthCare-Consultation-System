@@ -1,0 +1,65 @@
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Environment variables
+.env
+.env.*
+
+# Build / dist
+build/
+dist/
+*.egg-info/
+
+# IDEs / Editors
+.vscode/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Media & uploads (keep generated files out of git)
+media/
+
+# Static collected files (optional)
+staticfiles/
+
+# ML artifacts (avoid committing large/binary model files)
+ml_model/model/
+ml_model/dataset/
+ml_model/health_risk_model/
+healthcare_app/health_risk_model/model/
+model/
+
+# FAISS / vectorstore artifacts
+**/*.faiss
+**/*.pkl
+**/*.pickle
+
+# Files that Django creates
+staticfiles/
+*.pot
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# JetBrains / misc
+*.iml
+
+# Git directory (never ignore .git itself)
+!.gitignore
+

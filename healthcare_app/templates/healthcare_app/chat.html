@@ -1,0 +1,418 @@
+{% extends 'healthcare_app/base.html' %}
+
+{% block title %}AI Chat - DiagnoSmart{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10 col-sm-12">
+            <!-- Main Chat Card -->
+            <div class="card shadow-lg border-0" style="border-radius: 15px; overflow: hidden;">
+                <!-- Card Header -->
+                <div class="card-header bg-warning text-dark d-flex align-items-center py-3">
+                    <i class="fas fa-robot fa-lg me-2"></i>
+                    <h5 class="mb-0 fw-bold">Healthcare AI Assistant</h5>
+<small class="ms-auto text-muted">24/7 Available</small>
+                    <div id="permissionToggle" class="ms-2">
+                        {% if can_access_health_records %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-lock-open me-1"></i>Health Records: ON 
+                                <button class="btn btn-sm btn-outline-light ms-1" onclick="togglePermission()" title="Revoke access">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning">
+                                <i class="fas fa-lock me-1"></i>Health Records: OFF 
+                                <button class="btn btn-sm btn-outline-light ms-1" onclick="togglePermission()" title="Grant access">
+                                    <i class="fas fa-unlock"></i>
+                                </button>
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Chat Messages Area -->
+                <div id="chatBox" class="card-body chat-box" style="height: 500px; overflow-y: auto; background-color: #f8f9fa;">
+                    <!-- Welcome Message -->
+                    <div class="message bot mb-3">
+                        <div class="d-flex align-items-start">
+                            <div class="bot-avatar me-2">
+                                <i class="fas fa-robot fa-lg text-primary"></i>
+                            </div>
+                            <div class="message-content p-3 rounded" style="background-color: #e9ecef; max-width: 75%;">
+                                <p class="mb-0">Hello! I'm your Healthcare AI Assistant. Ask me any medical or health-related questions, and I'll provide you with helpful information.</p>
+                                <small class="text-muted">Always consult a doctor for professional medical advice.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="card-footer bg-white py-3">
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="userInput" 
+                            class="form-control border-warning" 
+                            placeholder="Type your health question here..."
+                            autocomplete="off"
+                        >
+                        <button 
+                            class="btn btn-warning fw-bold px-4" 
+                            onclick="sendMessage()"
+                        >
+                            <i class="fas fa-paper-plane me-1"></i> Send
+                        </button>
+                    </div>
+                    <small class="text-muted mt-2 d-block text-center">
+                        Press Enter to send • AI responses are for informational purposes only
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Chat Bubble Styles */
+    .message {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+    .message.user {
+        justify-content: flex-end;
+    }
+
+    .message.bot {
+        justify-content: flex-start;
+    }
+
+    .message-content {
+        word-wrap: break-word;
+        line-height: 1.5;
+    }
+
+    /* Smooth scrolling */
+    .chat-box {
+        scroll-behavior: smooth;
+    }
+
+    /* Custom scrollbar */
+    .chat-box::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .chat-box::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .chat-box::-webkit-scrollbar-thumb {
+        background: #ffc107;
+        border-radius: 4px;
+    }
+
+    .chat-box::-webkit-scrollbar-thumb:hover {
+        background: #e0a800;
+    }
+
+    /* Loading animation */
+    .typing-indicator {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 15px;
+        background-color: #e9ecef;
+        border-radius: 15px;
+        max-width: 75%;
+    }
+
+    .typing-dot {
+        width: 8px;
+        height: 8px;
+        background-color: #6c757d;
+        border-radius: 50%;
+        animation: bounce 1.4s infinite ease-in-out both;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+
+    /* Input focus */
+    #userInput:focus {
+        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+    }
+
+    /* Message animation */
+    .message-content {
+        animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<script>
+    /**
+     * Send message to AI chat API
+     * Displays user message and gets AI response
+     */
+    function sendMessage() {
+        const inputField = document.getElementById("userInput");
+        const message = inputField.value.trim();
+        
+        // Don't send empty messages
+        if (message === "") return;
+
+        const chatBox = document.getElementById("chatBox");
+
+        // Add user message to chat
+        addUserMessage(message);
+        
+        // Clear input field
+        inputField.value = "";
+
+        // Show loading indicator
+        const loadingId = showLoading();
+
+        // Send message to API using fetch
+        fetch("/chat-api/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Remove loading indicator
+            removeLoading(loadingId);
+            
+            // Check for errors
+            if (data.error) {
+                addBotMessage("Sorry, I encountered an error. Please try again. " + data.error);
+            } else {
+                // Add bot response
+                addBotMessage(data.reply);
+            }
+        })
+        .catch(error => {
+            // Remove loading indicator
+            removeLoading(loadingId);
+            
+            // Handle network errors
+            console.error("Error:", error);
+            addBotMessage("Sorry, I'm having trouble connecting right now. Please check your internet connection and try again.");
+        });
+    }
+
+    /**
+     * Add user message to chat box
+     */
+    function addUserMessage(message) {
+        const chatBox = document.getElementById("chatBox");
+        
+        const messageDiv = document.createElement("div");
+        messageDiv.className = "message user mb-3";
+        messageDiv.innerHTML = `
+            <div class="d-flex align-items-start flex-row-reverse">
+                <div class="user-avatar ms-2">
+                    <i class="fas fa-user fa-lg text-warning"></i>
+                </div>
+                <div class="message-content p-3 rounded" style="background-color: #ffc107; color: #212529; max-width: 75%;">
+                    <p class="mb-0">${escapeHtml(message)}</p>
+                </div>
+            </div>
+        `;
+        
+        chatBox.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    /**
+     * Add bot message to chat box
+     */
+    function addBotMessage(message) {
+        const chatBox = document.getElementById("chatBox");
+        
+        const messageDiv = document.createElement("div");
+        messageDiv.className = "message bot mb-3";
+        messageDiv.innerHTML = `
+            <div class="d-flex align-items-start">
+                <div class="bot-avatar me-2">
+                    <i class="fas fa-robot fa-lg text-primary"></i>
+                </div>
+                <div class="message-content p-3 rounded" style="background-color: #e9ecef; max-width: 75%;">
+                    <p class="mb-1">${formatMessage(message)}</p>
+                </div>
+            </div>
+        `;
+        
+        chatBox.appendChild(messageDiv);
+        scrollToBottom();
+    }
+
+    /**
+     * Show loading indicator
+     */
+    function showLoading() {
+        const chatBox = document.getElementById("chatBox");
+        const loadingId = "loading-" + Date.now();
+        
+        const loadingDiv = document.createElement("div");
+        loadingDiv.id = loadingId;
+        loadingDiv.className = "message bot mb-3";
+        loadingDiv.innerHTML = `
+            <div class="d-flex align-items-start">
+                <div class="bot-avatar me-2">
+                    <i class="fas fa-robot fa-lg text-primary"></i>
+                </div>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        `;
+        
+        chatBox.appendChild(loadingDiv);
+        scrollToBottom();
+        
+        return loadingId;
+    }
+
+    /**
+     * Remove loading indicator
+     */
+    function removeLoading(loadingId) {
+        const loadingElement = document.getElementById(loadingId);
+        if (loadingElement) {
+            loadingElement.remove();
+        }
+    }
+
+    /**
+     * Scroll chat box to bottom
+     */
+    function scrollToBottom() {
+        const chatBox = document.getElementById("chatBox");
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    /**
+     * Format message with line breaks
+     */
+    function formatMessage(message) {
+        // Escape HTML first
+        let formatted = escapeHtml(message);
+        
+        // Convert newlines to <br> tags
+        formatted = formatted.replace(/\n/g, '<br>');
+        
+        // Make numbered lists look better
+        formatted = formatted.replace(/(\d+\.\s)/g, '<strong>$1</strong>');
+        
+        return formatted;
+    }
+
+    /**
+     * Escape HTML special characters
+     */
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    /**
+     * Get CSRF token for AJAX requests
+     */
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+            const cookies = document.cookie.split(";");
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + "=")) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Allow sending message with Enter key
+    document.getElementById("userInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+
+// Auto-focus input on page load
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("userInput").focus();
+        updatePermissionStatus(); // Load initial status
+    });
+
+
+/**
+ * Toggle health records permission
+ */
+function togglePermission() {
+    fetch("/chat-permission/", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+            "Content-Type": "application/json"
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            updatePermissionStatus(data.can_access);
+            addBotMessage(`✅ Permission ${data.message}. Now the AI can ${data.can_access ? 'use' : 'not use'} your health records.`);
+        } else {
+            alert("Permission toggle failed. Try again.");
+        }
+    })
+    .catch(error => {
+        console.error("Permission error:", error);
+        alert("Error updating permission.");
+    });
+}
+
+function updatePermissionStatus(canAccess) {
+    const toggleDiv = document.getElementById("permissionToggle");
+    if (canAccess) {
+        toggleDiv.innerHTML = `
+            <span class="badge bg-success">
+                <i class="fas fa-lock-open me-1"></i>Health Records: ON 
+                <button class="btn btn-sm btn-outline-light ms-1" onclick="togglePermission()" title="Revoke">
+                    <i class="fas fa-times"></i>
+                </button>
+            </span>
+        `;
+    } else {
+        toggleDiv.innerHTML = `
+            <span class="badge bg-warning">
+                <i class="fas fa-lock me-1"></i>Health Records: OFF 
+                <button class="btn btn-sm btn-outline-light ms-1" onclick="togglePermission()" title="Grant">
+                    <i class="fas fa-unlock"></i>
+                </button>
+            </span>
+        `;
+    }
+}
+</script>
+{% endblock %}

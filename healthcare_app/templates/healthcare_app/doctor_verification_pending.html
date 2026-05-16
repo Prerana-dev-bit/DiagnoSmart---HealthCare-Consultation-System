@@ -1,0 +1,144 @@
+{% extends 'healthcare_app/base.html' %}
+
+{% block title %}Doctor Verification Pending - DiagnoSmart{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-user-md fa-4x text-warning mb-3"></i>
+                    </div>
+                    
+                    <h2 class="fw-bold text-primary mb-3">Doctor Account Verification</h2>
+                    <p class="lead text-muted mb-4">
+                        Your doctor account has been created successfully! 
+                    </p>
+                    
+                    <div class="alert alert-info shadow-sm mb-4">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Status: Pending Admin Approval
+                        </h5>
+                        <hr>
+                        <p class="mb-0">
+                            Your license document has been uploaded. Admin will review and approve your account shortly.
+                            <br><small>✅ License uploaded: {{ user.doctor_license.name|cut:"licenses/" }}</small>
+                        </p>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body text-center p-4">
+                                    <i class="fas fa-clipboard-check fa-2x text-success mb-2"></i>
+                                    <h6 class="fw-bold text-success">License Uploaded</h6>
+                                    <p class="small text-muted mb-0">{{ user.doctor_license.name|cut:"licenses/" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-body text-center p-4">
+                                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                                    <h6 class="fw-bold text-info">Pending Approval</h6>
+                                    <p class="small text-muted mb-0">Admin review in progress</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-body p-4">
+                                    <h6 class="fw-bold mb-3">
+                                        <i class="fas fa-lightbulb text-warning me-2"></i>
+                                        What happens next?
+                                    </h6>
+                                    <ul class="list-unstyled text-start">
+                                        <li class="mb-2">
+                                            <i class="fas fa-check-circle text-success me-2"></i>
+                                            Admin will review your license document
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check-circle text-success me-2"></i>
+                                            Account will be approved within 24-48 hours
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-check-circle text-success me-2"></i>
+                                            You will receive email notification
+                                        </li>
+                                        <li class="mb-0">
+                                            <i class="fas fa-check-circle text-success me-2"></i>
+                                            Full doctor dashboard access granted
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a href="{% url 'home' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-home me-2"></i>Back to Home
+                        </a>
+                        <a href="{% url 'logout' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 20px !important;
+}
+
+.alert {
+    border-radius: 12px;
+    border: none;
+}
+
+.btn {
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-weight: 500;
+}
+
+.lead {
+    font-size: 1.2rem;
+}
+</style>
+
+<script>
+// Auto-dismiss alerts after 10 seconds
+setTimeout(function() {
+    document.querySelectorAll('.alert').forEach(function(alert) {
+        var bsAlert = new bootstrap.Alert(alert);
+        bsAlert.close();
+    });
+}, 10000);
+</script>
+
+{% endblock %}Create the media/licenses/ directory and run migrations
+```
+
+<execute_command>
+<parameter name="command">mkdir media\\licenses

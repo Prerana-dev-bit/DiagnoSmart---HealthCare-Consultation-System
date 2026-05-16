@@ -1,0 +1,88 @@
+{% extends 'healthcare_app/base.html' %}
+{% block title %}<i class="fas fa-calendar-check"></i> My Appointments{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center fw-bold text-primary"><i class="fas fa-calendar-check"></i> Your Appointments</h2>
+    <p class="text-muted text-center">Manage your scheduled visits with ease.</p>
+
+    {% if appointments %}
+    <div class="card shadow-lg p-4 mt-4">
+        <div class="table-responsive">
+            <table class="table table-hover appointment-table">
+                <thead class="table-primary text-center">
+                    <tr>
+                        <th><i class="fas fa-user-md"></i> Doctor</th>
+                        <th><i class="fas fa-calendar-alt"></i> Date</th>
+                        <th><i class="fas fa-clock"></i> Time</th>
+                        <th><i class="fas fa-clipboard"></i> Reason</th>
+                        <th><i class="fas fa-bell"></i> Status</th>
+                        <th><i class="fas fa-bolt"></i> Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr>
+                        <td class="fw-bold">Dr. {{ appointment.doctor.username }}</td>
+                        <td class="text-muted">{{ appointment.date }}</td>
+                        <td class="text-info">{{ appointment.time }}</td>
+                        <td>{{ appointment.reason }}</td>
+                        <td>
+                            {% if appointment.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">⏳ Pending</span>
+                            {% elif appointment.status == 'confirmed' %}
+                                <span class="badge bg-success"><i class="fas fa-check-circle"></i> Confirmed</span>
+                            {% elif appointment.status == 'cancelled' %}
+                                <span class="badge bg-danger"><i class="fas fa-times-circle"></i> Cancelled</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if appointment.status == 'pending' %}
+                                <a href="{% url 'cancel_appointment' appointment.id %}" class="btn btn-danger btn-sm cancel-btn">
+                                    <i class="fas fa-ban"></i> Cancel
+                                </a>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+        <p class="text-center mt-4 text-muted">No appointments found.</p>
+    {% endif %}
+</div>
+
+<!-- Custom CSS for Unique Styling -->
+<style>
+    /* 🔥 Appointment Table Styles */
+    .appointment-table {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .appointment-table thead th {
+        text-align: center;
+        font-size: 16px;
+    }
+    .appointment-table tbody tr {
+        transition: 0.3s ease-in-out;
+    }
+    .appointment-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    /* 🎨 Cancel Button */
+    .cancel-btn {
+        transition: 0.3s ease-in-out;
+        font-weight: bold;
+    }
+    .cancel-btn:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>
+
+{% endblock %}

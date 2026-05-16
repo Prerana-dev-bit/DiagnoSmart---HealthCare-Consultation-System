@@ -1,0 +1,123 @@
+{% extends 'healthcare_app/base.html' %}
+{% load widget_tweaks %}
+{% block title %}Health Prediction{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <!-- Heading -->
+    <h2 class="text-center fw-bold"><i class="bi bi-graph-up-arrow me-2"></i> Health Prediction</h2>
+    <p class="text-muted text-center">Enter your health metrics below for a personalized health assessment.</p>
+
+    <!-- Prediction Form -->
+    <div class="card shadow-lg p-4 mt-4 animated-form">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.age.label_tag }}
+                    {{ form.age|add_class:"form-control" }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.bmi.label_tag }}
+                    {{ form.bmi|add_class:"form-control"|attr:"placeholder:e.g., 22.5" }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.blood_pressure.label_tag }}
+                    {{ form.blood_pressure|add_class:"form-control"|attr:"placeholder:e.g., 120/80" }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.heart_rate.label_tag }}
+                    {{ form.heart_rate|add_class:"form-control"|attr:"placeholder:e.g., 72" }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.blood_sugar.label_tag }}
+                    {{ form.blood_sugar|add_class:"form-control"|attr:"placeholder:e.g., 90" }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.cholesterol.label_tag }}
+                    {{ form.cholesterol|add_class:"form-control"|attr:"placeholder:e.g., 180" }}
+                </div>
+            </div>
+            <button type="submit" class="btn btn-success w-100">🔍 Predict Health Condition</button>
+        </form>
+    </div>
+
+    <!-- Prediction Results -->
+    {% if prediction %}
+    <div class="mt-4 fade-in">
+        {% if prediction.error %}
+            <div class="alert alert-danger">{{ prediction.error }}</div>
+        {% else %}
+        <div class="card prediction-card shadow-lg">
+            <div class="card-body text-center">
+                <h4 class="fw-bold text-primary">✨ Health Prediction Result ✨</h4>
+                <p class="fs-5">
+                    🤖 Based on your inputs, your predicted health condition is:
+                    <span class="fw-bold text-success">{{ prediction.predicted_health_condition }}</span>.
+                </p>
+                <p class="text-muted">
+                    {{ prediction.health_risk }}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Doctor Consultation Recommendation -->
+    <div class="mt-4 text-center fade-in">
+        <p class="text-danger fw-bold">
+                                Remember, this is just an AI-based prediction. Always consult a doctor for an accurate diagnosis!
+        </p>
+        <a href="{% url 'book_appointment' %}" class="btn btn-primary btn-lg">📅 Book a Consultation</a>
+    </div>
+</div>
+
+<!-- Custom CSS Enhancements -->
+<style>
+    /* ✅ Neumorphism Effect */
+    .animated-form {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.1), -5px -5px 10px rgba(255, 255, 255, 0.7);
+        transition: all 0.3s ease-in-out;
+    }
+    .animated-form:hover {
+        box-shadow: 8px 8px 15px rgba(0, 0, 0, 0.2), -8px -8px 15px rgba(255, 255, 255, 0.9);
+    }
+
+    /* ✅ Smooth Fade-In Effect */
+    .fade-in {
+        opacity: 0;
+        transform: translateY(10px);
+        animation: fadeIn 0.8s ease-in-out forwards;
+    }
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ✅ Predictions Card */
+    .prediction-card {
+        background: #f8f9fa;
+        border-left: 5px solid #28a745;
+        border-radius: 10px;
+        padding: 15px;
+        transition: transform 0.3s ease-in-out;
+    }
+    .prediction-card:hover {
+        transform: scale(1.03);
+    }
+</style>
+{% endblock %}

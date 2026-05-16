@@ -1,0 +1,108 @@
+{% extends 'healthcare_app/base.html' %}
+{% load custom_filters %}
+
+{% block title %}My Orders - Healthcare Store{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+     <div class="text-center mb-5">
+        <h2 class="fw-bold text-dark"><i class="bi bi-box-seam me-2"></i> My Orders</h2>
+        <p class="text-muted lead">Track your medicine purchases and order status.</p>
+    </div>
+    {% if orders %}
+    <div class="row mt-4">
+        {% for order in orders %}
+        <div class="col-12 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <!-- Order Items -->
+                    {% with order_items|get_item:order.id as items %}
+                    {% if items %}
+                        {% for item in items %}
+                        <div class="row align-items-center mb-3">
+                            <!-- Medicine Image -->
+                            <div class="col-md-2 col-4 text-center mb-3 mb-md-0">
+                                {% if item.medicine.image %}
+                                <img src="{{ item.medicine.image.url }}" 
+                                     alt="{{ item.medicine.generic_name }}" 
+                                     class="img-fluid rounded"
+                                     style="max-height: 100px; object-fit: contain;">
+                                {% elif item.medicine.image_link %}
+                                <img src="{{ item.medicine.image_link }}" 
+                                     alt="{{ item.medicine.generic_name }}" 
+                                     class="img-fluid rounded"
+                                     style="max-height: 100px; object-fit: contain;">
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                     style="height: 100px;">
+                                    <i class="fas fa-pills text-muted fa-2x"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Medicine Details -->
+                            <div class="col-md-4 col-8 mb-3 mb-md-0">
+                                <h5 class="mb-1">{{ item.medicine.generic_name }}</h5>
+                                <small class="text-muted">{{ item.medicine.brand_name }}</small>
+                                <p class="text-muted small mb-0 mt-2">
+                                    {{ item.medicine.description|truncatewords:20 }}
+                                </p>
+                                <p class="mb-0 mt-2">
+                                    <span class="badge bg-secondary">₹{{ item.price }} each</span>
+                                </p>
+                            </div>
+                            
+                            <!-- Order Info -->
+                            <div class="col-md-3 col-6 text-md-center mb-2 mb-md-0">
+                                <small class="text-muted d-block">Quantity</small>
+                                <strong>{{ item.quantity }}</strong>
+                            </div>
+                            
+                            <div class="col-md-2 col-6 text-md-center mb-2 mb-md-0">
+                                <small class="text-muted d-block">Total Price</small>
+                                <strong class="text-success">₹{{ item.total_price }}</strong>
+                            </div>
+                            
+                            <div class="col-md-1 text-md-center">
+                                <span class="badge 
+                                    {% if order.status == 'pending' %}bg-warning
+                                    {% elif order.status == 'confirmed' %}bg-info
+                                    {% elif order.status == 'shipped' %}bg-primary
+                                    {% elif order.status == 'delivered' %}bg-success
+                                    {% else %}bg-danger{% endif %}">
+                                    {{ order.status|title }}
+                                </span>
+                            </div>
+                        </div>
+                        {% if not forloop.last %}<hr>{% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No items found.</p>
+                    {% endif %}
+                    {% endwith %}
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="far fa-calendar-alt me-1"></i>
+                            Ordered on: {{ order.order_date|date:"F d, Y" }}
+                        </small>
+                        
+                        <small class="text-muted">
+                            Order ID: #{{ order.id }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info mt-4">
+        <i class="fas fa-info-circle me-2"></i> You haven't placed any orders yet.
+        <a href="{% url 'medicine_list' %}">Browse medicines</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
